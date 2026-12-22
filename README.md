@@ -29,3 +29,19 @@ npx expo run:ios        # in a second terminal
 ```
 
 The app uses `http://localhost:3000`, which the iOS simulator reaches on the host Mac.
+
+## What the app does
+
+`server.js` serves a 6-second tone, `audio/tone.mp3`, at `/tone.mp3`, with byte ranges for
+AVPlayer. Every other path, such as `/missing.mp3`, answers `404`. Each request is logged.
+
+The screen has three cases. Each one starts fresh, attaches its listeners first, and then loads:
+
+| Case | What it does | Expected |
+| --- | --- | --- |
+| Playlist: missing + tone | `AudioPlaylist`, `add(missing.mp3)`, `add(tone.mp3)`, `play()` | `error` for track 0 |
+| Playlist: missing only | `AudioPlaylist`, `add(missing.mp3)`, `play()` | `error` for track 0 |
+| Player: missing (control) | `AudioPlayer`, `replace(missing.mp3)`, `play()` | `error` |
+
+The dark panel logs every `error`, `trackChanged` and change to `playing`, with the time since
+the tap. The badge says whether any `error` event arrived.
