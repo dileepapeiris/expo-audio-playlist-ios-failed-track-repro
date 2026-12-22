@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const SERVER_URL = 'http://localhost:3000';
 const MISSING = `${SERVER_URL}/missing.mp3`;
@@ -56,6 +56,8 @@ export default function App() {
     };
   };
 
+  const active = CASES.find((item) => item.id === run?.caseId);
+
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>A failed track on iOS</Text>
@@ -71,6 +73,23 @@ export default function App() {
           <Text style={styles.cardExpected}>Expected: {item.expected}</Text>
         </Pressable>
       ))}
+
+      {run && active ? (
+        <View style={styles.result}>
+          <View style={styles.resultHeader}>
+            <Text style={styles.resultTitle}>{active.title}</Text>
+          </View>
+          <ScrollView style={styles.log}>
+            {run.lines.map((line, index) => (
+              <Text key={index} style={styles.line}>
+                {line}
+              </Text>
+            ))}
+          </ScrollView>
+        </View>
+      ) : (
+        <Text style={styles.hint}>Tap a case. Start `node server.js` first.</Text>
+      )}
       <StatusBar style="dark" />
     </View>
   );
@@ -93,4 +112,15 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#111827' },
   cardDetail: { fontSize: 13, color: '#4b5563', fontFamily: mono },
   cardExpected: { fontSize: 13, color: '#6b7280' },
+  result: { flex: 1, backgroundColor: '#111827', borderRadius: 14, padding: 14, marginTop: 6 },
+  resultHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  resultTitle: { color: '#f9fafb', fontSize: 15, fontWeight: '600' },
+  log: { flex: 1 },
+  line: { color: '#e5e7eb', fontFamily: mono, fontSize: 12, lineHeight: 18 },
+  hint: { textAlign: 'center', color: '#6b7280', marginTop: 20 },
 });
