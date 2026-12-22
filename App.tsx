@@ -1,3 +1,4 @@
+import { createAudioPlaylist } from 'expo-audio';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -53,6 +54,31 @@ export default function App() {
             }
           : current
       );
+    };
+
+    const playlist = createAudioPlaylist();
+    let wasPlaying = false;
+    const statusSubscription = playlist.addListener('playlistStatusUpdate', (status) => {
+      const { error } = status as typeof status & { error?: unknown };
+      if (error) {
+        log(`error ${JSON.stringify(error)}`, true);
+      }
+      if (status.playing !== wasPlaying) {
+        wasPlaying = status.playing;
+        log(`playing: ${status.playing}, track ${status.currentIndex}`);
+      }
+    });
+    const trackSubscription = playlist.addListener('trackChanged', (event) => {
+      log(`trackChanged ${event.previousIndex} -> ${event.currentIndex}`);
+    });
+    const sources = [MISSING, TONE];
+    log(`add ${sources.map((uri) => uri.split('/').pop()).join(', ')}, play()`);
+    sources.forEach((uri) => playlist.add({ uri }));
+    playlist.play();
+    cleanup.current = () => {
+      statusSubscription.remove();
+      trackSubscription.remove();
+      playlist.destroy();
     };
   };
 
