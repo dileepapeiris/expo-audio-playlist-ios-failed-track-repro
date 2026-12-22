@@ -7,6 +7,10 @@ const tone = fs.readFileSync(path.join(__dirname, 'audio', 'tone.mp3'));
 
 http
   .createServer((req, res) => {
+    res.on('finish', () => {
+      console.log(`${new Date().toISOString()} ${req.method} ${req.url} -> ${res.statusCode}`);
+    });
+
     if (req.url !== '/tone.mp3') {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
       return res.end('not found\n');
