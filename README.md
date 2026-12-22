@@ -73,3 +73,32 @@ So the bug reproduces 4 of 4 times for the playlist, and the control works 2 of 
 | [environment.txt](media/environment.txt) | Versions of the tools and packages |
 
 ![Run 1](media/run-1.gif)
+
+## Likely cause
+
+In `packages/expo-audio/ios/AudioPlaylist.swift` (`ios/ExpoAudio/AudioPlaylist.swift` on `main`),
+the observer of `currentItem?.status` only handles `.readyToPlay`:
+
+```swift
+ref.publisher(for: \.currentItem?.status)
+  .sink { [weak self] status in
+    guard let self, let status else {
+      return
+    }
+    if status == .readyToPlay {
+      self.updateStatus { $0.isLoaded = true }
+    }
+  }
+```
+
+`.failed` is ignored, and `AVQueuePlayer` then drops the failed item and moves on. `AudioPlayer.swift`
+handles the same case with `if status == .failed { self.updateStatus(with: ["error": ...]) }`,
+which is why the control works. `AudioPlaylistStatus` in TypeScript also has no `error` field.
+
+Not tested here: a track that fails in the middle of playback, which posts
+`AVPlayerItemFailedToPlayToEndTime`. The playlist does not observe that notification either.
+
+## Workaround
+
+None inside `AudioPlaylist`. To detect a failed source on iOS today, load it in an `AudioPlayer`
+first, or check that `trackChanged` jumped past an index you expected to play.
