@@ -45,3 +45,15 @@ The screen has three cases. Each one starts fresh, attaches its listeners first,
 
 The dark panel logs every `error`, `trackChanged` and change to `playing`, with the time since
 the tap. The badge says whether any `error` event arrived.
+
+## Results
+
+Two runs of each case, each from a fresh app launch. The server answered `404` every time.
+
+| Case | Run 1 | Run 2 | What the app logged |
+| --- | --- | --- | --- |
+| Playlist: missing + tone | no error | no error | `trackChanged 0 -> 1`, `playing: true, track 1`, then `playing: false` after the tone ends |
+| Playlist: missing only | no error | no error | nothing after `play()`, no event of any kind |
+| Player: missing (control) | error | error | `error "The requested URL was not found on this server."` after ~40 ms |
+
+So the bug reproduces 4 of 4 times for the playlist, and the control works 2 of 2 times.
