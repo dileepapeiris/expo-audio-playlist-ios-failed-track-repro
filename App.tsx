@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const SERVER_URL = 'http://localhost:3000';
@@ -28,14 +29,43 @@ const CASES: { id: CaseId; title: string; detail: string; expected: string }[] =
   },
 ];
 
+type Run = { caseId: CaseId; startedAt: number; lines: string[]; errors: number };
+
 export default function App() {
+  const [run, setRun] = useState<Run | null>(null);
+  const cleanup = useRef<() => void>(() => {});
+
+  useEffect(() => () => cleanup.current(), []);
+
+  const start = (caseId: CaseId) => {
+    cleanup.current();
+    const startedAt = Date.now();
+    setRun({ caseId, startedAt, lines: [], errors: 0 });
+
+    const log = (line: string, isError = false) => {
+      const ms = String(Date.now() - startedAt).padStart(5, ' ');
+      setRun((current) =>
+        current && current.startedAt === startedAt
+          ? {
+              ...current,
+              lines: [...current.lines, `+${ms} ms  ${line}`],
+              errors: current.errors + (isError ? 1 : 0),
+            }
+          : current
+      );
+    };
+  };
+
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>A failed track on iOS</Text>
       <Text style={styles.subtitle}>expo-audio · missing.mp3 answers 404</Text>
 
       {CASES.map((item) => (
-        <Pressable key={item.id} style={styles.card}>
+        <Pressable
+          key={item.id}
+          onPress={() => start(item.id)}
+          style={styles.card}>
           <Text style={styles.cardTitle}>{item.title}</Text>
           <Text style={styles.cardDetail}>{item.detail}</Text>
           <Text style={styles.cardExpected}>Expected: {item.expected}</Text>
