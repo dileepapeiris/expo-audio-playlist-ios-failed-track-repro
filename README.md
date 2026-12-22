@@ -57,3 +57,19 @@ Two runs of each case, each from a fresh app launch. The server answered `404` e
 | Player: missing (control) | error | error | `error "The requested URL was not found on this server."` after ~40 ms |
 
 So the bug reproduces 4 of 4 times for the playlist, and the control works 2 of 2 times.
+
+## Media
+
+| File | What it shows |
+| --- | --- |
+| [01-home.png](media/01-home.png) | The app before a tap |
+| [02-playlist-missing-then-tone.mp4](media/02-playlist-missing-then-tone.mp4) / [.png](media/02-playlist-missing-then-tone.png) | Run 1, track 0 skipped with no error |
+| [03-playlist-missing-only.mp4](media/03-playlist-missing-only.mp4) / [.png](media/03-playlist-missing-only.png) | Run 1, no event at all |
+| [04-player-missing-control.mp4](media/04-player-missing-control.mp4) / [.png](media/04-player-missing-control.png) | Run 1, `AudioPlayer` sends the error |
+| [05](media/05-run-2-playlist-missing-then-tone.mp4), [06](media/06-run-2-playlist-missing-only.mp4), [07](media/07-run-2-player-missing-control.mp4) | Run 2 of the same three cases, with screenshots |
+| [run-1.gif](media/run-1.gif) | Run 1 of all three cases side by side |
+| [server-log.txt](media/server-log.txt) | Server requests for every run |
+| [tap-log.txt](media/tap-log.txt) | When each case was tapped |
+| [environment.txt](media/environment.txt) | Versions of the tools and packages |
+
+![Run 1](media/run-1.gif)
