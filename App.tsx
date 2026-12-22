@@ -115,7 +115,11 @@ export default function App() {
         <Pressable
           key={item.id}
           onPress={() => start(item.id)}
-          style={styles.card}>
+          style={({ pressed }) => [
+            styles.card,
+            run?.caseId === item.id && styles.cardActive,
+            pressed && styles.cardPressed,
+          ]}>
           <Text style={styles.cardTitle}>{item.title}</Text>
           <Text style={styles.cardDetail}>{item.detail}</Text>
           <Text style={styles.cardExpected}>Expected: {item.expected}</Text>
@@ -160,6 +164,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     gap: 3,
   },
+  cardActive: { borderColor: '#2563eb' },
+  cardPressed: { opacity: 0.7 },
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#111827' },
   cardDetail: { fontSize: 13, color: '#4b5563', fontFamily: mono },
   cardExpected: { fontSize: 13, color: '#6b7280' },
