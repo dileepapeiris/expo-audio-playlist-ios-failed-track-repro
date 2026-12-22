@@ -1,4 +1,4 @@
-import { createAudioPlaylist } from 'expo-audio';
+import { createAudioPlayer, createAudioPlaylist } from 'expo-audio';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -55,6 +55,28 @@ export default function App() {
           : current
       );
     };
+
+    if (caseId === 'player') {
+      const player = createAudioPlayer(null);
+      let wasLoaded = false;
+      const subscription = player.addListener('playbackStatusUpdate', (status) => {
+        if (status.error) {
+          log(`error ${JSON.stringify(status.error)}`, true);
+        }
+        if (status.isLoaded !== wasLoaded) {
+          wasLoaded = status.isLoaded;
+          log(`isLoaded: ${status.isLoaded}`);
+        }
+      });
+      log('replace(missing.mp3), play()');
+      player.replace(MISSING);
+      player.play();
+      cleanup.current = () => {
+        subscription.remove();
+        player.remove();
+      };
+      return;
+    }
 
     const playlist = createAudioPlaylist();
     let wasPlaying = false;
