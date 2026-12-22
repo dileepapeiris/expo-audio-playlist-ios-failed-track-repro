@@ -12,7 +12,18 @@ http
       return res.end('not found\n');
     }
 
-    res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': tone.length });
-    res.end(tone);
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    const start = range && range[1] ? Number(range[1]) : 0;
+    const end = range && range[2] ? Math.min(Number(range[2]), tone.length - 1) : tone.length - 1;
+    const headers = {
+      'Content-Type': 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+    };
+    if (range) {
+      headers['Content-Range'] = `bytes ${start}-${end}/${tone.length}`;
+    }
+    res.writeHead(range ? 206 : 200, headers);
+    res.end(req.method === 'HEAD' ? undefined : tone.subarray(start, end + 1));
   })
   .listen(PORT, () => console.log(`listening on http://localhost:${PORT}`));
