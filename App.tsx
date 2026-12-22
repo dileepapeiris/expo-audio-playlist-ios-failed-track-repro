@@ -71,7 +71,7 @@ export default function App() {
     const trackSubscription = playlist.addListener('trackChanged', (event) => {
       log(`trackChanged ${event.previousIndex} -> ${event.currentIndex}`);
     });
-    const sources = [MISSING, TONE];
+    const sources = caseId === 'playlist-two' ? [MISSING, TONE] : [MISSING];
     log(`add ${sources.map((uri) => uri.split('/').pop()).join(', ')}, play()`);
     sources.forEach((uri) => playlist.add({ uri }));
     playlist.play();
