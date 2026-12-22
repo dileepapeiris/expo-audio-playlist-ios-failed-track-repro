@@ -126,6 +126,9 @@ export default function App() {
         <View style={styles.result}>
           <View style={styles.resultHeader}>
             <Text style={styles.resultTitle}>{active.title}</Text>
+            <Text style={[styles.badge, run.errors > 0 ? styles.badgeOk : styles.badgeBad]}>
+              {run.errors > 0 ? `${run.errors} error event(s)` : 'no error event'}
+            </Text>
           </View>
           <ScrollView style={styles.log}>
             {run.lines.map((line, index) => (
@@ -168,6 +171,16 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   resultTitle: { color: '#f9fafb', fontSize: 15, fontWeight: '600' },
+  badge: {
+    fontSize: 12,
+    fontWeight: '700',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  badgeOk: { backgroundColor: '#bbf7d0', color: '#14532d' },
+  badgeBad: { backgroundColor: '#fecaca', color: '#7f1d1d' },
   log: { flex: 1 },
   line: { color: '#e5e7eb', fontFamily: mono, fontSize: 12, lineHeight: 18 },
   hint: { textAlign: 'center', color: '#6b7280', marginTop: 20 },
