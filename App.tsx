@@ -1,6 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+const SERVER_URL = 'http://localhost:3000';
+const MISSING = `${SERVER_URL}/missing.mp3`;
+const TONE = `${SERVER_URL}/tone.mp3`;
+
 type CaseId = 'playlist-two' | 'playlist-one' | 'player';
 
 const CASES: { id: CaseId; title: string; detail: string; expected: string }[] = [
